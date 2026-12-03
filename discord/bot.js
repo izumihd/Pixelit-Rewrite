@@ -1124,29 +1124,12 @@ client.on(Events.InteractionCreate, async (interaction) => {
     try {
       await safeDeferReply(interaction, { flags: MessageFlags.Ephemeral });
 
-      const hasUsedKey = await AccessKey.findOne({
-        discordId: interaction.user.id,
-        used: true
+      const hasGeneratedBefore = await AccessKey.findOne({
+        discordId: interaction.user.id
       });
 
-      if(hasUsedKey) {
-        return await replyOrEdit(
-          interaction,
-          "You have already used a key"
-        );
-      }
-
-      const activeKey = await AccessKey.findOne({
-        discordId: interaction.user.id,
-        used: false,
-        expiresAt: { $gt: new Date() }
-      });
-
-      if (activeKey) {
-        return await replyOrEdit(
-          interaction,
-          "You alredy have an active key"
-        );
+      if (hasGeneratedBefore) {
+        return await replyOrEdit(interaction, "You have already generated an access key.");
       }
 
       const key = crypto.randomBytes(32).toString("hex");

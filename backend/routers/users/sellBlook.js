@@ -26,11 +26,10 @@ router.post(
   }),
   async (req, res) => {
   try {
-    const { blookName, quantity } = req.body || {};
-    const userId = req.session.userId;
+    const { userId, blookName, quantity } = req.body || {};
 
     if (!userId || typeof userId !== "string") {
-      return res.status(401).json({ error: "Not authenticated" });
+      return res.status(400).json({ error: "Missing userId" });
     }
 
     if (!blookName || typeof blookName !== "string") {
